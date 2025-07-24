@@ -2,69 +2,80 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class User_model extends CI_Model {
+
+    private $table = 'usuarios';
+    private $tramites_table = 'tramites';
+    private $usuario_tramites_table = 'usuario_tramites';
     
     public function __construct() {
-        $this->load->database();
+        parent::__construct(); 
+        // Session y db tienen autoload
     }
 
     /**
-     * Get sectores
-     */
-    public function getSector() {
-        $this->db->get('sectores');
-        return array('Medidas Cautelares', 'Cesiones', 'Certificaciones');
-    }
-
-    /**
-     * Get tramites
-     */
-    public function getUsuarioTramites($usuario, $sector) {
-        $this->db->get('usuario_tramites');
-        $array = array('sector_id' => $sector, 'usuario_id' => $usuario);
-        $this->db->where($array);
-        return array('Trabas', 'Movimientos', 'Levantamientos', 'Otros');
-    }
-
-    /**
-     * Login tablas y LDAP
-     */
-    
-
-    /**
-     * Passthru login - test
-     */
-    public function no_login() {
-        $user = array(
-            'nombre' => 'Bruno',
-            'apellido' => 'Mariani',
-            'logon' => 'LP2076',
-            'entorno' => array(
-                1 => 'cesiones',
-                2 => 'certificados'
-            ),
-            'rol' => array(
-                'derivador' => TRUE,
-                'calificador' => TRUE
-            )
-        );
-
-        return $user; //PASSTHRU
-    }
-
-    /**
-     * Login LDAP - Heredado de validausuario.php
+     * Get datos de usuario válido (en base) por Logon.
      * 
-     * @return bool TRUE si se pudo validar, FALSE en caso contrario
+     * No valida password
+     * 
+     * @param string $logon Nombre de usuario
+     * @return object|false Datos de usuario o falso si no existe
      */
-    public function ldap_login($user, $pass) {
-        $ds = ldap_connect('ldapmaster');
-        ldap_set_option($ds, LDAP_OPT_PROTOCOL_VERSION, 3);
-        $ldap_uri = 'dc=rpba,dc=gov,dc=ar';
-        $ldap_uid = 'uid=' . $user;
-        $ldap_filter = array('dn');
-        $user_search = ldap_search($ds, $ldap_uri, $ldap_uid, $ldap_filter);
-        $user_res = ldap_get_entries($ds, $user_search);
-        $dn = $user_res[0]['dn'];
-        return ldap_bind($ds, $dn, $pass);
+    public function getUsuarioValido($logon)
+    {
+        $this->db->where('logon', $logon);
+        $query = $this->db->get($this->table);
+        
+        if ($query->num_rows() == 1) {
+            return $query->row();
+        }
+        
+        return FALSE;
+    }
+
+    /**
+     * Get tramites disponibles para el usuario por sector
+     * 
+     * @param int $sector_id ID del sector
+     * @return array Asociativo con tramite_id como clave y nombre como valor
+     */
+    public function getUsuarioTramite($sector_id)
+    {
+        $logon = current_user_logon(); // Get current user's logon
+        
+        // Validate input parameters
+        if (empty($logon) || empty($sector_id)) {
+            return array();
+        }
+        
+        // First, get the user ID from the usuarios table using logon
+        $this->db->select('logon');
+        $this->db->where('logon', $logon);
+        $user_query = $this->db->get($this->table);
+        
+        if ($user_query->num_rows() == 0) {
+            return array('not found'); // User not found
+        }
+        
+        $user_id = $user_query->row()->logon;
+        
+        // Build query using CodeIgniter Query Builder with proper joins
+        $this->db->select('ut.usuario_id, ut.tramite_id, t.nombre as tramite_nombre, ut.sector_id, s.nombre as sector_nombre');
+        $this->db->from($this->usuario_tramites_table . ' ut');
+        $this->db->join($this->tramites_table . ' t', 'ut.tramite_id = t.id', 'inner');
+        $this->db->join('sectores s', 'ut.sector_id = s.id', 'inner');
+        $this->db->where('ut.usuario_id', $user_id); // Use the actual user ID from database
+        $this->db->where('ut.sector_id', $sector_id);
+        $this->db->order_by('t.nombre', 'ASC'); // Order tramites alphabetically
+        
+        $query = $this->db->get();
+        
+        $result = array('not', 'found');
+        if ($query->num_rows() > 0) {
+            foreach ($query->result() as $row) {
+                $result[$row->tramite_id] = $row->tramite_nombre;
+            }
+        }
+
+        return $result;
     }
 }

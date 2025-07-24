@@ -94,19 +94,22 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="entorno">Entorno</label>
+                    <label for="sector">Sector</label>
                     <div class="input-group">
                         <div class="input-group-prepend">
                             <span class="input-group-text"><i class="bi bi-gear"></i></span>
                         </div>
-                        <select class="form-select" id="entorno" name="entorno" required>
-                            <option selected disabled class="disabled">Seleccione un entorno</option>
-                            <option name="medidas-cautelares">Medidas Cautelares</option>
-                            <option name="cesiones">Cesiones</option>
-                            <option name="certificados">Certificados</option>
+                        
+                        <select class="form-select" id="sector" name="sector" required>
+                            <option selected disabled class="disabled">Seleccione un sector</option>
+                            <?php foreach ($sectores as $sector): ?>
+                                <option value="<?php echo $sector['id'] ?>">
+                                    <?php echo $sector['nombre'] ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
-                    <?= form_error('entorno', '<small class="text-danger">', '</small>') ?>
+                    <?= form_error('sector', '<small class="text-danger">', '</small>') ?>
                 </div>
                 
                 <button type="submit" class="btn btn-primary">Ingresar</button>

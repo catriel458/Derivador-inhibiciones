@@ -56,3 +56,9 @@ $route['translate_uri_dashes'] = FALSE;
 // Authentication routes
 $route['login'] = 'auth/login';
 $route['logout'] = 'auth/logout';
+
+// User dashboard routes
+$route['user/tramites/(:any)'] = 'tramite/show/$1';
+$route['tramite/show/(:any)'] = 'tramite/show/$1';
+$route['user'] = 'user/index';
+$route['dashboard'] = 'user/index';

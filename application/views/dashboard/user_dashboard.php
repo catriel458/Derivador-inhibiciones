@@ -366,8 +366,6 @@
         100% { transform: scaleX(1); }
     }
 </style>
-<!-- Loading Bar -->
-<div class="loading-bar" id="loadingBar"></div>
 
 <!-- Sidebar -->
 <nav class="sidebar" id="sidebar">
@@ -376,29 +374,45 @@
             <i class="bi bi-speedometer2"></i>
         </div>
         <div class="brand-text">Inhibiciones</div>
+        <?php print_r($tramites) ?>
     </div>
     
     <ul class="sidebar-nav list-unstyled">
         <li class="nav-item">
-            <a href="#" class="nav-link active">
+            <a href="<?= base_url('dashboard') ?>" class="nav-link <?= ($current_tramite === null) ? 'active' : '' ?>">
                 <i class="bi bi-house"></i>
                 <span>Inicio</span>
             </a>
         </li>
-        <?php foreach ($tramites as $tramite): ?>
+        <?php 
+        // Debug: Check if tramites variable exists and has data
+        if (isset($tramites) && !empty($tramites)): 
+            $tramite_icons = array(
+                1 => 'file-earmark-plus',    // Assuming tramite_id 1 is solicitud
+                2 => 'search',               // Assuming tramite_id 2 is consulta
+                3 => 'exclamation-triangle', // Assuming tramite_id 3 is reclamo
+                4 => 'arrow-up-circle'       // Assuming tramite_id 4 is levantamiento
+            );
+            foreach ($tramites as $tramite_id => $tramite_name): 
+                $icon = isset($tramite_icons[$tramite_id]) ? $tramite_icons[$tramite_id] : 'file-earmark';
+        ?>
             <li class="nav-item">
-                <a href="#" class="nav-link">
-                    <i class="bi"></i>
-                    <span><?php echo $tramite; ?></span>
+                <a href="<?= base_url('tramite/show/' . $tramite_id) ?>" class="nav-link <?= ($current_tramite == $tramite_id) ? 'active' : '' ?>">
+                    <i class="bi bi-<?= $icon ?>"></i>
+                    <span><?php echo $tramite_name; ?></span>
                 </a>
             </li>
-        <?php endforeach; ?>
-        <!-- <li class="nav-item"> !TEMPLATE
-            <a href="#" class="nav-link">
-                <i class="bi bi-question-circle"></i>
-                <span>Help</span>
-            </a>
-        </li> -->
+        <?php 
+            endforeach; 
+        else: 
+        ?>
+            <li class="nav-item">
+                <div class="nav-link" style="color: rgba(255, 255, 255, 0.6);">
+                    <i class="bi bi-info-circle"></i>
+                    <span>No tramites available</span>
+                </div>
+            </li>
+        <?php endif; ?>
     </ul>
 </nav>
 
@@ -419,7 +433,7 @@
                     </div>
                     <div>
                         <div style="font-size: 0.9rem; font-weight: 600;"><?= $nombre ?></div>
-                        <div style="font-size: 0.75rem; opacity: 0.8;"><?= $entorno[1] ?></div>
+                        <div style="font-size: 0.75rem; opacity: 0.8;"><?= $sector ?></div>
                     </div>
                     <i class="bi bi-chevron-down"></i>
                 </a>
@@ -435,80 +449,120 @@
 
     <!-- Page Content -->
     <div class="content">
-        <!-- Welcome Section -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <h2 class="mb-1">Welcome back, <?= $nombre ?>! 👋</h2>
-                <p class="text-muted">Here's what's happening with your dashboard today.</p>
+        <?php if ($current_tramite === null): ?>
+            <!-- Dashboard Home Content -->
+            <!-- Welcome Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="mb-1">Welcome back, <?= $nombre ?>! 👋</h2>
+                    <p class="text-muted">Here's what's happening with your dashboard today.</p>
+                </div>
             </div>
-        </div>
 
-        <!-- Statistics Cards -->
-        <div class="row g-4 mb-4">
-            <div class="col-xl-3 col-md-6">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="bi bi-file-earmark-text"></i>
-                    </div>
-                    <div class="stat-value">Documentos</div>
-                    <div class="stat-label"></div>
-                    <div class="stat-change positive">
-                        <i class="bi bi-arrow-up"></i>
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-3 col-md-6">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="bi bi-currency-dollar"></i>
-                    </div>
-                    <div class="stat-value">Tramites</div>
-                    <div class="stat-label"></div>
-                    <div class="stat-change positive">
-                        <i class="bi bi-arrow-up"></i>
+            <!-- Statistics Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+                        <div class="stat-value">Documentos</div>
+                        <div class="stat-label"></div>
+                        <div class="stat-change positive">
+                            <i class="bi bi-arrow-up"></i>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-xl-3 col-md-6">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="bi bi-cart"></i>
-                    </div>
-                    <div class="stat-value">Sectores</div>
-                    <div class="stat-label"></div>
-                    <div class="stat-change negative">
-                        <i class="bi bi-arrow-down"></i>
-                    </div>
-                </div>
-            </div>
-            <!-- <div class="col-xl-3 col-md-6">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="bi bi-graph-up"></i>
-                    </div>
-                    <div class="stat-value">Totales</div>
-                    <div class="stat-label"></div>
-                    <div class="stat-change positive">
-                        <i class="bi bi-arrow-up"></i>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-currency-dollar"></i>
+                        </div>
+                        <div class="stat-value">Tramites</div>
+                        <div class="stat-label"></div>
+                        <div class="stat-change positive">
+                            <i class="bi bi-arrow-up"></i>
+                        </div>
                     </div>
                 </div>
-            </div> -->
-        </div>
-
-        <!-- Chart Section -->
-        <div class="row">
-            <div class="col-12">
-                <div class="chart-card">
-                    <h4 class="mb-3">??</h4>
-                    <div class="chart-placeholder">
-                        <div class="text-center">
-                            <i class="bi bi-bar-chart-line display-4 mb-3"></i>
-                            <p></p>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-cart"></i>
+                        </div>
+                        <div class="stat-value">Sectores</div>
+                        <div class="stat-label"></div>
+                        <div class="stat-change negative">
+                            <i class="bi bi-arrow-down"></i>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!-- Chart Section -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="chart-card">
+                        <h4 class="mb-3">Dashboard Overview</h4>
+                        <div class="chart-placeholder">
+                            <div class="text-center">
+                                <i class="bi bi-bar-chart-line display-4 mb-3"></i>
+                                <p>Dashboard analytics will be displayed here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <?php else: ?>
+            <!-- Tramite-specific Content -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="mb-1"><?= $title ?></h2>
+                    <p class="text-muted">Gestión de <?= strtolower($title) ?></p>
+                </div>
+            </div>
+
+            <!-- Tramite Content -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="chart-card">
+                        <?php if ($current_tramite === 'solicitud'): ?>
+                            <h4 class="mb-3">Nueva Solicitud de Inhibición</h4>
+                            <div class="chart-placeholder">
+                                <div class="text-center">
+                                    <i class="bi bi-file-earmark-plus display-4 mb-3"></i>
+                                    <p>Formulario para crear nueva solicitud de inhibición</p>
+                                </div>
+                            </div>
+                        <?php elseif ($current_tramite === 'consulta'): ?>
+                            <h4 class="mb-3">Consulta de Estado</h4>
+                            <div class="chart-placeholder">
+                                <div class="text-center">
+                                    <i class="bi bi-search display-4 mb-3"></i>
+                                    <p>Buscar y consultar el estado de trámites existentes</p>
+                                </div>
+                            </div>
+                        <?php elseif ($current_tramite === 'reclamo'): ?>
+                            <h4 class="mb-3">Gestión de Reclamos</h4>
+                            <div class="chart-placeholder">
+                                <div class="text-center">
+                                    <i class="bi bi-exclamation-triangle display-4 mb-3"></i>
+                                    <p>Formulario para presentar reclamos y seguimiento</p>
+                                </div>
+                            </div>
+                        <?php elseif ($current_tramite === 'levantamiento'): ?>
+                            <h4 class="mb-3">Levantamiento de Inhibición</h4>
+                            <div class="chart-placeholder">
+                                <div class="text-center">
+                                    <i class="bi bi-arrow-up-circle display-4 mb-3"></i>
+                                    <p>Solicitar levantamiento de inhibiciones existentes</p>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 </main>
 
@@ -545,17 +599,9 @@
             });
         }
 
-        // Smooth scrolling for nav links
+        // Add hover effects for nav links (removed preventDefault to allow navigation)
         document.querySelectorAll('.nav-link').forEach(link => {
             link.addEventListener('click', function(e) {
-                e.preventDefault();
-                
-                // Remove active class from all links
-                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-                
-                // Add active class to clicked link
-                this.classList.add('active');
-                
                 // Add a subtle bounce animation
                 this.style.transform = 'scale(0.95)';
                 setTimeout(() => {
