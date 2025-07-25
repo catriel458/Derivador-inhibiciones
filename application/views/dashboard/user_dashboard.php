@@ -374,45 +374,23 @@
             <i class="bi bi-speedometer2"></i>
         </div>
         <div class="brand-text">Inhibiciones</div>
-        <?php print_r($tramites) ?>
     </div>
     
     <ul class="sidebar-nav list-unstyled">
         <li class="nav-item">
-            <a href="<?= base_url('dashboard') ?>" class="nav-link <?= ($current_tramite === null) ? 'active' : '' ?>">
+            <a href="<?= base_url('dashboard') ?>" class="nav-link">
                 <i class="bi bi-house"></i>
                 <span>Inicio</span>
             </a>
         </li>
-        <?php 
-        // Debug: Check if tramites variable exists and has data
-        if (isset($tramites) && !empty($tramites)): 
-            $tramite_icons = array(
-                1 => 'file-earmark-plus',    // Assuming tramite_id 1 is solicitud
-                2 => 'search',               // Assuming tramite_id 2 is consulta
-                3 => 'exclamation-triangle', // Assuming tramite_id 3 is reclamo
-                4 => 'arrow-up-circle'       // Assuming tramite_id 4 is levantamiento
-            );
-            foreach ($tramites as $tramite_id => $tramite_name): 
-                $icon = isset($tramite_icons[$tramite_id]) ? $tramite_icons[$tramite_id] : 'file-earmark';
-        ?>
+        <?php foreach ($tramites as $tramite_id => $tramite_nombre): ?>
             <li class="nav-item">
-                <a href="<?= base_url('tramite/show/' . $tramite_id) ?>" class="nav-link <?= ($current_tramite == $tramite_id) ? 'active' : '' ?>">
-                    <i class="bi bi-<?= $icon ?>"></i>
-                    <span><?php echo $tramite_name; ?></span>
+                <a href="<?= base_url('tramites/show/' . $tramite_id) ?>" class="nav-link">
+                    <!-- <i class="bi bi-"></i> -->
+                    <span><?php echo $tramite_nombre; ?></span>
                 </a>
             </li>
-        <?php 
-            endforeach; 
-        else: 
-        ?>
-            <li class="nav-item">
-                <div class="nav-link" style="color: rgba(255, 255, 255, 0.6);">
-                    <i class="bi bi-info-circle"></i>
-                    <span>No tramites available</span>
-                </div>
-            </li>
-        <?php endif; ?>
+        <?php endforeach; ?>
     </ul>
 </nav>
 

@@ -50,20 +50,20 @@ class Sector_model extends CI_Model {
      * @param int $sector Sector a validar
      * @return int|bool $sector_id si tiene permiso, FALSE en caso contrario
      */
-    public function has_sector($logon, $sector)
+    public function has_sector($logon, $sector_id)
     {
         $this->db->select('us.usuario_id, us.rol_id, us.sector_id');
         $this->db->from($this->usuario_roles_table . ' us');
         $this->db->where(array(
             'us.usuario_id' => $logon,
-            'us.sector_id' => $sector,
+            'us.sector_id' => $sector_id,
             'us.activo' => TRUE
         ));
 
         $query = $this->db->get();
 
         if ($query->num_rows() > 0) {
-            return $query->result()->sector_id;
+            return $query->result();
         } else {
             return false;
         }

@@ -27,9 +27,10 @@ class Tramite extends CI_Controller {
             show_404();
         }
 
-        // Get tramite configuration
+        // Get configuration
+        $roles = $this->getRoles(); //STATIC debug
         $tramite_data = $this->get_tramite_data($tramite_id, $available_tramites[$tramite_id]);
-        $boxes_config = $this->get_boxes_config($tramite_id);
+        $boxes_config = $this->get_boxes_config($tramite_id,$roles);
 
         $data = [
             'title' => $tramite_data['title'],
@@ -39,7 +40,8 @@ class Tramite extends CI_Controller {
             'tramites' => $available_tramites,
             'current_tramite' => $tramite_id,
             'tramite_info' => $tramite_data,
-            'boxes_config' => $boxes_config
+            'boxes_config' => $boxes_config,
+            'roles' => $roles
         ];
 
         $this->load->view('templates/header');
@@ -77,7 +79,7 @@ class Tramite extends CI_Controller {
 
         return isset($tramite_configs[$tramite_id]) ? $tramite_configs[$tramite_id] : [
             'title' => $tramite_name,
-            'description' => 'Gestión de trámite',
+            'description' => 'Gestión',
             'icon' => 'bi-file-earmark'
         ];
     }
@@ -85,95 +87,35 @@ class Tramite extends CI_Controller {
     /**
      * Get boxes configuration for each tramite
      */
-    private function get_boxes_config($tramite_id)
+    private function get_boxes_config($tramite_id,$roles)
     {
-        $configs = [
-            'solicitud' => [
-                [
-                    'title' => 'Nueva Solicitud',
-                    'icon' => 'bi-plus-circle',
-                    'color' => '#009AAE'
-                ],
-                [
-                    'title' => 'Mis Solicitudes',
-                    'icon' => 'bi-list-ul',
-                    'color' => '#00B8CC'
-                ],
-                [
-                    'title' => 'Reportes',
-                    'icon' => 'bi-graph-up',
-                    'color' => '#007A8A'
-                ]
-            ],
-            'consulta' => [
-                [
-                    'title' => 'Buscar Trámite',
-                    'icon' => 'bi-search',
-                    'color' => '#009AAE'
-                ],
-                [
-                    'title' => 'Consultas Recientes',
-                    'icon' => 'bi-clock-history',
-                    'color' => '#00B8CC'
-                ],
-                [
-                    'title' => 'Estado Masivo',
-                    'icon' => 'bi-table',
-                    'color' => '#007A8A'
-                ]
-            ],
-            'reclamo' => [
-                [
-                    'title' => 'Nuevo Reclamo',
-                    'icon' => 'bi-exclamation-triangle',
-                    'color' => '#009AAE'
-                ],
-                [
-                    'title' => 'Mis Reclamos',
-                    'icon' => 'bi-folder',
-                    'color' => '#00B8CC'
-                ],
-                [
-                    'title' => 'Seguimiento',
-                    'icon' => 'bi-eye',
-                    'color' => '#007A8A'
-                ]
-            ],
-            'levantamiento' => [
-                [
-                    'title' => 'Solicitar Levantamiento',
-                    'icon' => 'bi-arrow-up-circle',
-                    'color' => '#009AAE'
-                ],
-                [
-                    'title' => 'Mis Levantamientos',
-                    'icon' => 'bi-check-circle',
-                    'color' => '#00B8CC'
-                ],
-                [
-                    'title' => 'Historial',
-                    'icon' => 'bi-archive',
-                    'color' => '#007A8A'
-                ]
-            ]
-        ];
-
         return isset($configs[$tramite_id]) ? $configs[$tramite_id] : [
             [
-                'title' => 'Acción 1',
-                'icon' => 'bi-circle',
+                'title' => 'Para ' . $roles[0]['nombre'],
                 'color' => '#009AAE'
             ],
             [
-                'title' => 'Acción 2',
-                'icon' => 'bi-circle',
+                'title' => 'Para '. $roles[1]['nombre'],
                 'color' => '#00B8CC'
             ],
             [
-                'title' => 'Acción 3',
-                'icon' => 'bi-circle',
-                'color' => '#007A8A'
+                'title' => 'Para '. $roles[2]['nombre'],
+                'color' => '#00B8CC'
             ]
         ];
+    }
+
+    private function getRoles()
+    {
+        $roles = array(
+            array('id' => 2,
+            'nombre' => 'calificar'),
+            array('id' => 3,
+            'nombre' => 'volcar'),
+            array('id' => 4,
+            'nombre' => 'verificar'),
+        );
+
+        return $roles;
     }
 }

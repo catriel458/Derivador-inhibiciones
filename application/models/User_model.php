@@ -53,7 +53,7 @@ class User_model extends CI_Model {
         $user_query = $this->db->get($this->table);
         
         if ($user_query->num_rows() == 0) {
-            return array('not found'); // User not found
+            return array(); // User not found
         }
         
         $user_id = $user_query->row()->logon;
@@ -69,7 +69,7 @@ class User_model extends CI_Model {
         
         $query = $this->db->get();
         
-        $result = array('not', 'found');
+        $result = array();
         if ($query->num_rows() > 0) {
             foreach ($query->result() as $row) {
                 $result[$row->tramite_id] = $row->tramite_nombre;
@@ -77,5 +77,47 @@ class User_model extends CI_Model {
         }
 
         return $result;
+    }
+
+    /**
+     * Get roles habilitados para un usuario
+     * 
+     * @param string $logon Logon de usuario
+     * @return array Array asociativo con claves $rol_id y $nombre_rol
+     */
+    public function getUsuarioRoles($logon)
+    {
+
+    }
+
+    /**
+     * Actualiza la fecha de ultimo ingreso del usuario
+     * 
+     * @param string $logon Logon de usuario
+     * @return bool TRUE si se pudo actualizar, FALSE en caso contrario
+     */
+    public function updateLastLogin($logon)
+    {
+        if (empty($logon)) {
+            log_message('error', 'User_model::updateLastLogin() - Empty logon provided');
+            return false;
+        }
+        
+        // Prepare update data with current timestamp
+        $update_data = array(
+            'ultimo_ingreso' => date('Y-m-d H:i:s')
+        );
+        
+        // Update the user's last login timestamp
+        $this->db->where('logon', $logon);
+        $this->db->update($this->table, $update_data);
+        
+        // Check if update was successful
+        if ($this->db->affected_rows() > 0) {
+            return true;
+        } else {
+            log_message('error', 'User_model::updateLastLogin() - Failed to update last login for user: ' . $logon);
+            return false;
+        }
     }
 }

@@ -59,6 +59,6 @@ $route['logout'] = 'auth/logout';
 
 // User dashboard routes
 $route['user/tramites/(:any)'] = 'tramite/show/$1';
-$route['tramite/show/(:any)'] = 'tramite/show/$1';
+$route['tramites/show/(:any)'] = 'tramite/show/$1';
 $route['user'] = 'user/index';
 $route['dashboard'] = 'user/index';

@@ -485,8 +485,16 @@
             <div class="tramite-boxes-container">
                 <?php foreach($boxes_config as $box): ?>
                     <div class="squircle-box" style="--box-color: <?= $box['color'] ?>">
-                        <i class="<?= $box['icon'] ?>"></i>
-                        <h4><?= $box['title'] ?></h4>
+                        <!-- <i class="<?= $box['icon'] ?>"></i> -->
+                        <h4><?= $box['title'] ?></h4><br>
+                        <ul style="list-style:none;">
+                            <li><a href="#">Documento 1</a></li>
+                            <li><a href="#">Documento 2</a></li>
+                            <li><a href="#">Documento 3</a></li>
+                            <li><a href="#">Documento 4</a></li>
+                            <li><a href="#">Documento 5</a></li>
+                            <li><a href="#">Documento 6</a></li>
+                        </ul>
                     </div>
                 <?php endforeach; ?>
             </div>

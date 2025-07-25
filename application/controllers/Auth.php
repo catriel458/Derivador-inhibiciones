@@ -43,12 +43,12 @@ class Auth extends CI_Controller {
             redirect('auth');
             return;
         } else {
-            $logon = strtoupper($this->input->post('username'));
+            $logon = $this->input->post('username');
             $password = $this->input->post('password');
             $sector_id = $this->input->post('sector');
             
             try {
-                $user_data = $this->user_model->getUsuarioValido($logon);
+                $user_data = $this->user_model->getUsuarioValido(strtoupper($logon));
 
                 if (!$user_data) {
                     $this->session->set_flashdata('error', 'Usuario no encontrado en el sistema.');
@@ -56,30 +56,29 @@ class Auth extends CI_Controller {
                     return;
                 }
 
-                $valido_sector = $this->sector_model->has_sector($logon,$sector_id);
+                $valido_sector = $this->sector_model->has_sector(strtoupper($logon),$sector_id);
 
                 if (!$valido_sector) {
-                    $this->session->set_flashdata('error', 'El usuario no tiene permisos para ingresar al sector seleccionado');
+                    $this->session->set_flashdata('error', 'El usuario no tiene permisos para ingresar al sector seleccionado'.$valido_sector);
                     redirect('auth');
                     return;
                 }
 
-                if ($this->ldap_login($logon, $password)) {
+                if ($this->no_ldap($logon, $password)) { // Reemplazar por ldap_login()
 
                     $session_data = array(
                         'logon' => $user_data->logon,
                         'nombre' => $user_data->nombre,
                         'apellido' => $user_data->apellido,
-                        'sector_id' => $valido_sector->sector_id,
+                        'sector_id' => $valido_sector[1]->sector_id,
                         'logged_in' => TRUE
                     );
                     
                     $this->session->set_userdata($session_data);
                     
                     // Update last login timestamp
-                    $this->User_model->update_last_login($user_data->id);
-                    
-                    $this->session->set_flashdata('success', 'Bienvenido al sistema.');
+                    $this->user_model->updateLastLogin($user_data->logon);
+
                     redirect('dashboard'); // Adjust redirect URL as needed
                     
                 } else {
@@ -163,7 +162,7 @@ class Auth extends CI_Controller {
      * Salta login con contraseña y solo valida usuario en base.
      * Desarrollo only!
      */
-    private function no_ldap()
+    private function no_ldap($user,$pass)
     {
         $session_data = array(
             'logon' => 'LP2076',
@@ -172,6 +171,8 @@ class Auth extends CI_Controller {
             'sector_id' => 1,
             'logged_in' => TRUE
         );
+
+        return $session_data;
     }
 
     /**
