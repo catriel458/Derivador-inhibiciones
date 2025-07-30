@@ -1,75 +1,82 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+/**
+ * Modelo de Usuario
+ * 
+ * Maneja las operaciones relacionadas con usuarios, incluyendo
+ * autenticación, trámites asignados y gestión de sesiones.
+ * 
+ * @author Sistema de Derivador de Inhibiciones
+ * @version 1.0
+ */
 class User_model extends CI_Model {
 
     private $table = 'usuarios';
     private $tramites_table = 'tramites';
     private $usuario_tramites_table = 'usuario_tramites';
     
-    public function __construct() {
+    public function __construct() 
+    {
         parent::__construct(); 
-        // Session y db tienen autoload
     }
 
     /**
-     * Get datos de usuario válido (en base) por Logon.
+     * Get datos de usuario válido por logon
      * 
-     * No valida password
+     * Busca un usuario en la base de datos por su logon.
+     * No valida contraseña, solo verifica existencia.
      * 
-     * @param string $logon Nombre de usuario
-     * @return object|false Datos de usuario o falso si no existe
+     * @param string $logon Nombre de usuario (logon)
+     * @return object|false Objeto con datos del usuario o false si no existe
      */
     public function getUsuarioValido($logon)
     {
+        // Validar parámetro de entrada
+        if (empty($logon)) {
+            return false;
+        }
+        
         $this->db->where('logon', $logon);
         $query = $this->db->get($this->table);
         
-        if ($query->num_rows() == 1) {
+        if ($query->num_rows() === 1) {
             return $query->row();
         }
         
-        return FALSE;
+        return false;
     }
 
     /**
-     * Get tramites disponibles para el usuario por sector
+     * Get trámites disponibles para el usuario por sector
      * 
-     * @param int $sector_id ID del sector
-     * @return array Asociativo con tramite_id como clave y nombre como valor
+     * Obtiene los trámites asignados al usuario actual según su sector.
+     * Utiliza joins para optimizar la consulta y retorna un array asociativo.
+     * 
+     * @param int $sector_id ID del sector del usuario
+     * @return array Array asociativo con tramite_id como clave y nombre como valor
      */
-    public function getUsuarioTramite($sector_id)
+    public function getUsuarioTramites($sector_id)
     {
-        $logon = current_user_logon(); // Get current user's logon
+        $logon = current_user_logon();
         
-        // Validate input parameters
+        // Validar parámetros de entrada
         if (empty($logon) || empty($sector_id)) {
-            return array();
+            return [];
         }
         
-        // First, get the user ID from the usuarios table using logon
-        $this->db->select('logon');
-        $this->db->where('logon', $logon);
-        $user_query = $this->db->get($this->table);
-        
-        if ($user_query->num_rows() == 0) {
-            return array(); // User not found
-        }
-        
-        $user_id = $user_query->row()->logon;
-        
-        // Build query using CodeIgniter Query Builder with proper joins
-        $this->db->select('ut.usuario_id, ut.tramite_id, t.nombre as tramite_nombre, ut.sector_id, s.nombre as sector_nombre');
+        // Construir consulta optimizada con joins
+        $this->db->select('ut.tramite_id, t.nombre as tramite_nombre');
         $this->db->from($this->usuario_tramites_table . ' ut');
         $this->db->join($this->tramites_table . ' t', 'ut.tramite_id = t.id', 'inner');
-        $this->db->join('sectores s', 'ut.sector_id = s.id', 'inner');
-        $this->db->where('ut.usuario_id', $user_id); // Use the actual user ID from database
+        $this->db->where('ut.usuario_id', $logon);
         $this->db->where('ut.sector_id', $sector_id);
-        $this->db->order_by('t.nombre', 'ASC'); // Order tramites alphabetically
+        $this->db->order_by('t.nombre', 'ASC');
         
         $query = $this->db->get();
         
-        $result = array();
+        // Procesar resultados
+        $result = [];
         if ($query->num_rows() > 0) {
             foreach ($query->result() as $row) {
                 $result[$row->tramite_id] = $row->tramite_nombre;
@@ -82,41 +89,57 @@ class User_model extends CI_Model {
     /**
      * Get roles habilitados para un usuario
      * 
-     * @param string $logon Logon de usuario
-     * @return array Array asociativo con claves $rol_id y $nombre_rol
+     * Obtiene los roles asignados a un usuario específico desde la base de datos.
+     * Método pendiente de implementación según estructura de roles del sistema.
+     * 
+     * @param string $logon Logon del usuario
+     * @return array Array asociativo con rol_id y nombre_rol
+     * @todo Implementar consulta a tabla de roles cuando esté definida la estructura
      */
     public function getUsuarioRoles($logon)
     {
-
+        // Validar parámetro de entrada
+        if (empty($logon)) {
+            return [];
+        }
+        
+        // TODO: Implementar consulta a tabla de roles
+        // Esta funcionalidad requiere definir la estructura de roles en la base de datos
+        
+        return [];
     }
 
     /**
-     * Actualiza la fecha de ultimo ingreso del usuario
+     * Actualiza la fecha de último ingreso del usuario
      * 
-     * @param string $logon Logon de usuario
-     * @return bool TRUE si se pudo actualizar, FALSE en caso contrario
+     * Registra la fecha y hora actual como último ingreso del usuario
+     * en la base de datos.
+     * 
+     * @param string $logon Logon del usuario
+     * @return bool true si se actualizó correctamente, false en caso contrario
      */
     public function updateLastLogin($logon)
     {
+        // Validar parámetro de entrada
         if (empty($logon)) {
-            log_message('error', 'User_model::updateLastLogin() - Empty logon provided');
+            log_message('error', 'User_model::updateLastLogin() - Logon vacío proporcionado');
             return false;
         }
         
-        // Prepare update data with current timestamp
-        $update_data = array(
+        // Preparar datos de actualización con timestamp actual
+        $update_data = [
             'ultimo_ingreso' => date('Y-m-d H:i:s')
-        );
+        ];
         
-        // Update the user's last login timestamp
+        // Actualizar el timestamp de último ingreso del usuario
         $this->db->where('logon', $logon);
         $this->db->update($this->table, $update_data);
         
-        // Check if update was successful
+        // Verificar si la actualización fue exitosa
         if ($this->db->affected_rows() > 0) {
             return true;
         } else {
-            log_message('error', 'User_model::updateLastLogin() - Failed to update last login for user: ' . $logon);
+            log_message('error', 'User_model::updateLastLogin() - Falló al actualizar último ingreso para usuario: ' . $logon);
             return false;
         }
     }

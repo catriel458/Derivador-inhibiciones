@@ -92,7 +92,8 @@ $db['local'] = array(
 	'compress' => FALSE,
 	'stricton' => FALSE,
 	'failover' => array(),
-	'save_queries' => TRUE
+	'save_queries' => TRUE,
+	'port' => 5433
 );
 
 $db['default'] = array(

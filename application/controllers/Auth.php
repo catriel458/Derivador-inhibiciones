@@ -48,7 +48,7 @@ class Auth extends CI_Controller {
             $sector_id = $this->input->post('sector');
             
             try {
-                $user_data = $this->user_model->getUsuarioValido(strtoupper($logon));
+                $user_data = $this->user_model->getUsuarioValido($logon);
 
                 if (!$user_data) {
                     $this->session->set_flashdata('error', 'Usuario no encontrado en el sistema.');
@@ -56,7 +56,7 @@ class Auth extends CI_Controller {
                     return;
                 }
 
-                $valido_sector = $this->sector_model->has_sector(strtoupper($logon),$sector_id);
+                $valido_sector = $this->sector_model->has_sector($logon,$sector_id);
 
                 if (!$valido_sector) {
                     $this->session->set_flashdata('error', 'El usuario no tiene permisos para ingresar al sector seleccionado'.$valido_sector);

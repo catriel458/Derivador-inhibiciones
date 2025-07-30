@@ -6,58 +6,57 @@ class User extends CI_Controller {
 	public function __construct()
 	{
         parent::__construct();
-		$this->load->helper('auth'); // Helper de autenticacion y/o sesión
-		$this->load->helper('url'); // Helper para enmascarar URI's
-		$this->load->model('user_model'); // Modelo usuario
+		$this->load->helper(['auth', 'url']); // Helper de autenticacion y/o sesión
+		$this->load->model(['user_model','documento_model']); // Modelox usuario
         // Session y db tienen autoload
         require_login(); // Requiero login
     }
 
 	/**
-	 * User dashboard
+	 * Dashboard home page
 	 */
 	public function index()
 	{
-		$data['title'] = 'Inicio';
-		$data['nombre'] = current_user_name();
-		$data['sector'] = current_user_sector();
-		$data['user_id'] = current_user_logon();
-        
         // Get tramites from database based on user's sector
 		$sector_id = current_user_sector_id();
-		$data['tramites'] = $this->user_model->getUsuarioTramite($sector_id);
-		
-		$data['current_tramite'] = null; // No tramite selected on main dashboard
+		$tramites = $this->user_model->getUsuarioTramites($sector_id);
+		$documentos = $this->documento_model->get_documentos_from_folder();
+
+		$data = [
+			'title' => 'Inicio',
+			'current_page' => 'dashboard',
+			'current_tramite' => null,
+			'tramites' => $tramites,
+			'documentos' => $documentos
+		];
         
-        $this->load->view('templates/header');
-        $this->load->view('dashboard/user_dashboard', $data);
-        $this->load->view('templates/footer');
+        render_layout('dashboard/content', $data);
 	}
 
 	/**
-	 * Handle tramite-specific pages
+	 * Handle tramite pages
+	 * 
+	 * @param int|null $tramite_id Tramite ID
 	 */
 	public function tramites($tramite_id = null)
 	{
 		// Get available tramites from database based on user's sector
 		$sector_id = current_user_sector_id();
-		$tramites = $this->user_model->getUsuarioTramite($sector_id);
+		$tramites = $this->user_model->getUsuarioTramites($sector_id);
 
 		// Check if tramite exists
 		if (!$tramite_id || !array_key_exists($tramite_id, $tramites)) {
 			show_404();
 		}
 
-		$data['title'] = $tramites[$tramite_id];
-		$data['nombre'] = current_user_name();
-		$data['sector'] = current_user_sector();
-		$data['user_id'] = current_user_logon();
-		$data['tramites'] = $tramites;
-		$data['current_tramite'] = $tramite_id;
+		$data = [
+			'title' => $tramites[$tramite_id],
+			'current_page' => 'tramite',
+			'current_tramite' => $tramite_id,
+			'tramites' => $tramites
+		];
         
-        $this->load->view('templates/header');
-        $this->load->view('dashboard/user_dashboard', $data);
-        $this->load->view('templates/footer');
+        render_layout('dashboard/content', $data);
 	}
 
 }

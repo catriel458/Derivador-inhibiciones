@@ -88,3 +88,20 @@ function current_user_sector_id() {
     $CI =& get_instance();
     return $CI->session->userdata('sector_id');
 }
+
+/**
+ * Get datos de usuario desde 'session'
+ * 
+ * @return array Objeto de datos de usuario con toda la info de sesión
+ */
+function userdata() {
+    $CI =& get_instance();
+    
+    return [
+        'nombre' => $CI->session->userdata('nombre'),
+        'apellido' => $CI->session->userdata('apellido'),
+        'logon' => $CI->session->userdata('logon'),
+        'sector_id' => $CI->session->userdata('sector_id'),
+        'ultimo_ingreso' => $CI->session->userdata('ultimo_ingreso') // If this exists in session
+    ];
+}
