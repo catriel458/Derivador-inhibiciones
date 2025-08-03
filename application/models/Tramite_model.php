@@ -32,22 +32,24 @@ class Tramite_model extends CI_Model {
      */
     public function get_tramites_usuario($user_id, $sector_id)
     {
-        // Validar parámetros de entrada
         if (empty($user_id) || empty($sector_id)) {
             return [];
         }
-        
-        // Construir consulta con joins
-        $this->db->select('ut.*, t.nombre as tramite_nombre, t.descripcion');
+
+        $this->db->select('ut.*, t.nombre, t.descripcion');
         $this->db->from($this->usuario_tramites_table . ' ut');
         $this->db->join($this->table . ' t', 'ut.tramite_id = t.id', 'inner');
         $this->db->where('ut.usuario_id', $user_id);
         $this->db->where('ut.sector_id', $sector_id);
-        $this->db->order_by('t.nombre', 'ASC');
+        $this->db->order_by('ut.tramite_id', 'ASC');
         
         $query = $this->db->get();
-        
-        return $query->result_array();
+
+        if($query->num_rows() > 0) {
+            return $query->result();
+        }
+
+        return [];
     }
 
     /**
@@ -60,7 +62,6 @@ class Tramite_model extends CI_Model {
      */
     public function get_tramite_by_id($tramite_id)
     {
-        // Validar parámetro de entrada
         if (empty($tramite_id)) {
             return false;
         }

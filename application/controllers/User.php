@@ -7,7 +7,7 @@ class User extends CI_Controller {
 	{
         parent::__construct();
 		$this->load->helper(['auth', 'url']); // Helper de autenticacion y/o sesión
-		$this->load->model(['user_model','documento_model']); // Modelox usuario
+		$this->load->model(['user_model','documento_model', 'tramite_model','rol_model']); // Modelox usuario
         // Session y db tienen autoload
         require_login(); // Requiero login
     }
@@ -17,17 +17,21 @@ class User extends CI_Controller {
 	 */
 	public function index()
 	{
-        // Get tramites from database based on user's sector
+		$logon = current_user_logon();
 		$sector_id = current_user_sector_id();
-		$tramites = $this->user_model->getUsuarioTramites($sector_id);
+		$distribuidor = $this->rol_model->is_distribuidor($logon, $sector_id);
+		$tramites = $this->tramite_model->get_tramites_usuario($logon, $sector_id);
 		$documentos = $this->documento_model->get_documentos_from_folder();
 
 		$data = [
 			'title' => 'Inicio',
 			'current_page' => 'dashboard',
 			'current_tramite' => null,
+			'distribuidor' => $distribuidor,
 			'tramites' => $tramites,
-			'documentos' => $documentos
+			'documentos' => $documentos,
+			'logon' => $logon,
+			'sector_id' => $sector_id
 		];
         
         render_layout('dashboard/content', $data);
@@ -40,23 +44,46 @@ class User extends CI_Controller {
 	 */
 	public function tramites($tramite_id = null)
 	{
-		// Get available tramites from database based on user's sector
+		$logon = current_user_logon();
 		$sector_id = current_user_sector_id();
-		$tramites = $this->user_model->getUsuarioTramites($sector_id);
+		$tramites = $this->tramite_model->get_tramites_usuario($logon, $sector_id);
 
-		// Check if tramite exists
 		if (!$tramite_id || !array_key_exists($tramite_id, $tramites)) {
 			show_404();
 		}
 
 		$data = [
-			'title' => $tramites[$tramite_id],
+			'title' => 'titleUser',
 			'current_page' => 'tramite',
 			'current_tramite' => $tramite_id,
-			'tramites' => $tramites
+			'tramites' => $tramites,
 		];
         
         render_layout('dashboard/content', $data);
+	}
+
+	/**
+	 * Handle distribuidor view
+	 * 
+	 */
+	public function distribuidor()
+	{
+		$logon = current_user_logon();
+		$sector_id = current_user_sector_id();
+		$tramites = $this->tramite_model->get_tramites_usuario($logon, $sector_id);
+		$distribuidor = $this->rol_model->is_distribuidor($logon, $sector_id);
+		$documentos = $this->documento_model->get_documentos_from_folder();
+
+		$data = [
+			'title' => 'Distribuir',
+			'current_page' => 'distribuidores',
+			'current_tramite' => 'id de tramite',
+			'distribuidor' => $distribuidor,
+			'tramites' => $tramites,
+			'documentos' => $documentos
+		];
+        
+        render_layout('tramites/distribuidor_content', $data);
 	}
 
 }

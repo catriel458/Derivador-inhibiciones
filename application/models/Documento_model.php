@@ -38,7 +38,7 @@ class Documento_model extends CI_Model {
         $query = $this->db->get();
 
         if($query->num_rows() > 0) {
-            return $query->result_array();
+            return $query->result();
         }
 
         return array();
@@ -72,7 +72,7 @@ class Documento_model extends CI_Model {
         $query = $this->db->get();
 
         if($query->num_rows() > 0) {
-            return $query->result_array();
+            return $query->result();
         }
 
         return array();
@@ -94,15 +94,23 @@ class Documento_model extends CI_Model {
             log_message('error', 'Error al escanear la carpeta: ' . $path);
             return false;
         }
+        
+        $id_doc = 0;
 
         foreach ($archivos as $archivo) {
             if ($archivo === '.' || $archivo === '..') {
                 continue;
             } // Skipea esos dos elementos que vienen por defecto
 
+            $id_doc = $id_doc + 1;
+
             $full_path = $path . $archivo;
             $docs[] = (object) array(
                 'name' => $archivo,
+                'id' => $id_doc,
+                'acto' => 20,
+                'estado' => 'Pendiente distribución',
+                'origen' => 'Telegestión',
                 'full_path' => $full_path
             );
         }

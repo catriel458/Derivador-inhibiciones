@@ -70,16 +70,6 @@ function current_user_name() {
 }
 
 /**
- * Get rol ID
- * 
- * @return int|null rol Id o NULL si no existe
- */
-function current_user_sector() {
-    $CI =& get_instance();
-    return $CI->session->userdata('sector');
-}
-
-/**
  * Get sector ID
  * 
  * @return int|null sector_id o NULL si no existe

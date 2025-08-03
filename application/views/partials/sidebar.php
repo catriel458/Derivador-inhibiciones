@@ -14,21 +14,23 @@
                 <span>Inicio</span>
             </a>
         </li>
+        <?php if (isset($distribuidor) && !empty($distribuidor)): ?>
+            <li class="nav-item">
+                <a href="<?= base_url('distribuidores') ?>" class="nav-link <?= (isset($current_page) && $current_page === 'distribuidores') ? 'active' : '' ?>">
+                    <i class="bi bi-share"></i>
+                    <span>Distribuidores</span>
+                </a>
+            </li>
+        <?php endif; ?>
+        <br>
+        <?= print_r($logon . '  ' . $sector_id); ?>
+        <?= print_r($tramites); ?>
         <?php if (isset($tramites) && !empty($tramites)): ?>
-            <?php 
-            $tramite_icons = array(
-                1 => 'file-earmark-plus',    // Assuming tramite_id 1 is solicitud
-                2 => 'search',               // Assuming tramite_id 2 is consulta
-                3 => 'exclamation-triangle', // Assuming tramite_id 3 is reclamo
-                4 => 'arrow-up-circle'       // Assuming tramite_id 4 is levantamiento
-            );
-            foreach ($tramites as $tramite_id => $tramite_name): 
-                $icon = isset($tramite_icons[$tramite_id]) ? $tramite_icons[$tramite_id] : 'file-earmark';
-            ?>
+            <?php foreach ($tramites as $tramite): ?>
                 <li class="nav-item">
-                    <a href="<?= base_url('tramite/show/' . $tramite_id) ?>" class="nav-link <?= (isset($current_tramite) && $current_tramite == $tramite_id) ? 'active' : '' ?>">
+                    <a href="<?= base_url('tramite/show/' . $tramite->id) ?>" class="nav-link <?= (isset($current_tramite) && $current_tramite == $tramite->id) ? 'active' : '' ?>">
                         <i class="bi bi-<?= $icon ?>"></i>
-                        <span><?= $tramite_name ?></span>
+                        <span><?= $tramite->nombre ?></span>
                     </a>
                 </li>
             <?php endforeach; ?>

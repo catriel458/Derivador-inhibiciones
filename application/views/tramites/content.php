@@ -18,10 +18,9 @@
         <div class="table-header">
             <div class="filtros-container">
                 <div class="filtros-buttons">
-                    <button class="btn-filtro active" data-estado="todos">Todas</button>
-                    <button class="btn-filtro" data-estado="calificar">Calificar</button>
-                    <button class="btn-filtro" data-estado="volcar">Volcar</button>
-                    <button class="btn-filtro" data-estado="verificar">Verificar</button>
+                <?php foreach ($roles as $rol): ?>
+                    <button class="btn-filtro" data-estado="<?= $rol->nombre ?>"><?= $rol->nombre ?></button>
+                <?php endforeach; ?>
                 </div>
             </div>
             <div class="action-container">
@@ -31,7 +30,6 @@
             </div>
         </div>
 
-        <!-- Tabla scrolleable -->
         <div class="table-scroll-container">
             <table class="documentos-table">
                 <thead>
@@ -47,10 +45,10 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Documento 1 -->
+                    <!-- Registro template -->
                     <tr class="documento-row" data-estado="calificar">
                         <td class="col-select">
-                            <input type="checkbox" class="form-check-input documento-checkbox" data-id="1" checked>
+                            <input type="checkbox" class="form-check-input documento-checkbox" data-id="1">
                         </td>
                         <td class="col-archivo">9842701012025</td>
                         <td class="col-acto">20</td>
@@ -59,10 +57,9 @@
                         <td class="col-asignado">admin</td>
                     </tr>
                     
-                    <!-- Documento 2 -->
                     <tr class="documento-row" data-estado="volcar">
                         <td class="col-select">
-                            <input type="checkbox" class="form-check-input documento-checkbox" data-id="2" checked>
+                            <input type="checkbox" class="form-check-input documento-checkbox" data-id="2">
                         </td>
                         <td class="col-archivo">9842701012025</td>
                         <td class="col-acto">57</td>
@@ -77,7 +74,6 @@
 </div>
 
 <style>
-/* Estilos específicos para la tabla de documentos */
 .documentos-table-container {
     background: white;
     border-radius: 20px;

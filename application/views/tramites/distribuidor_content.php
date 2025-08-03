@@ -1,4 +1,4 @@
-<!-- Tabla de Documentos -->
+<!-- Tramite Content -->
 <div class="tramite-container">
     <div class="tramite-header">
         <h2>
@@ -18,20 +18,20 @@
         <div class="table-header">
             <div class="filtros-container">
                 <div class="filtros-buttons">
-                    <button class="btn-filtro active" data-estado="todos">Todas</button>
-                    <button class="btn-filtro" data-estado="calificar">Calificar</button>
-                    <button class="btn-filtro" data-estado="volcar">Volcar</button>
-                    <button class="btn-filtro" data-estado="verificar">Verificar</button>
+                    <span>Seleccionar por lotes:</span>
+                    <button class="btn-filtro" data-estado="todos">10</button>
+                    <button class="btn-filtro" data-estado="calificar">15</button>
+                    <button class="btn-filtro" data-estado="volcar">20</button>
+                    <button class="btn-filtro" data-estado="verificar">25</button>
                 </div>
-            </div>
+            </div> 
             <div class="action-container">
                 <button id="btnContinuar" class="btn-continuar" style="display: none;">
-                    Trabajar seleccionados
+                    Derivar seleccionados
                 </button>
             </div>
         </div>
 
-        <!-- Tabla scrolleable -->
         <div class="table-scroll-container">
             <table class="documentos-table">
                 <thead>
@@ -42,34 +42,24 @@
                         <th class="col-archivo">Nombre Archivo</th>
                         <th class="col-acto">Acto</th>
                         <th class="col-estado">Estado</th>
-                        <th class="col-trabajado">Trabajado por</th>
-                        <th class="col-asignado">Asignado por</th>
+                        <th class="col-origen">Origen desde</th>
+                        <th class="col-id">$ID</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Documento 1 -->
+                    <!-- Registro template -->
+                    <?php foreach ($documentos as $doc): ?>
                     <tr class="documento-row" data-estado="calificar">
                         <td class="col-select">
-                            <input type="checkbox" class="form-check-input documento-checkbox" data-id="1" checked>
+                            <input type="checkbox" class="form-check-input documento-checkbox" data-id="<?= $doc->id; ?>">
                         </td>
-                        <td class="col-archivo">9842701012025</td>
-                        <td class="col-acto">20</td>
-                        <td class="col-estado">Calificado</td>
-                        <td class="col-trabajado">LP2076</td>
-                        <td class="col-asignado">admin</td>
+                        <td class="col-archivo"><?= $doc->name; ?></td>
+                        <td class="col-acto"><?= $doc->acto; ?></td>
+                        <td class="col-estado"><?= $doc->estado; ?></td>
+                        <td class="col-origen"><?= $doc->origen; ?></td>
+                        <td class="col-id"><?= $doc->id; ?></td>
                     </tr>
-                    
-                    <!-- Documento 2 -->
-                    <tr class="documento-row" data-estado="volcar">
-                        <td class="col-select">
-                            <input type="checkbox" class="form-check-input documento-checkbox" data-id="2" checked>
-                        </td>
-                        <td class="col-archivo">9842701012025</td>
-                        <td class="col-acto">57</td>
-                        <td class="col-estado">Volcado</td>
-                        <td class="col-trabajado">LP1859</td>
-                        <td class="col-asignado">admin</td>
-                    </tr>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
@@ -77,7 +67,6 @@
 </div>
 
 <style>
-/* Estilos específicos para la tabla de documentos */
 .documentos-table-container {
     background: white;
     border-radius: 20px;
@@ -379,7 +368,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const checkedBoxes = document.querySelectorAll('.documento-checkbox:checked');
         if (checkedBoxes.length > 0) {
             btnContinuar.style.display = 'flex';
-            btnContinuar.style.animation = 'fadeInUp 0.3s ease-out';
+            btnContinuar.style.animation = 'fadeInUp 0.2s ease-out';
         } else {
             btnContinuar.style.display = 'none';
         }

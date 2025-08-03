@@ -53,12 +53,12 @@ $route['default_controller'] = 'auth';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
 
-// Authentication routes
+// Auth
 $route['login'] = 'auth/login';
 $route['logout'] = 'auth/logout';
 
-// User dashboard routes
 $route['user/tramites/(:any)'] = 'tramite/show/$1';
 $route['tramites/show/(:any)'] = 'tramite/show/$1';
 $route['user'] = 'user/index';
 $route['dashboard'] = 'user/index';
+$route['distribuidores'] = 'user/distribuidor';

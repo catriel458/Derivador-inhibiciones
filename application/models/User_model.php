@@ -15,6 +15,8 @@ class User_model extends CI_Model {
     private $table = 'usuarios';
     private $tramites_table = 'tramites';
     private $usuario_tramites_table = 'usuario_tramites';
+    private $usuario_roles_table = 'usuario_roles';
+    private $roles_table = 'roles';
     
     public function __construct() 
     {
@@ -48,7 +50,7 @@ class User_model extends CI_Model {
     }
 
     /**
-     * Get trámites disponibles para el usuario por sector
+     * @deprecated Get trámites disponibles para el usuario por sector
      * 
      * Obtiene los trámites asignados al usuario actual según su sector.
      * Utiliza joins para optimizar la consulta y retorna un array asociativo.
@@ -60,12 +62,10 @@ class User_model extends CI_Model {
     {
         $logon = current_user_logon();
         
-        // Validar parámetros de entrada
         if (empty($logon) || empty($sector_id)) {
             return [];
         }
-        
-        // Construir consulta optimizada con joins
+
         $this->db->select('ut.tramite_id, t.nombre as tramite_nombre');
         $this->db->from($this->usuario_tramites_table . ' ut');
         $this->db->join($this->tramites_table . ' t', 'ut.tramite_id = t.id', 'inner');
@@ -74,8 +74,7 @@ class User_model extends CI_Model {
         $this->db->order_by('t.nombre', 'ASC');
         
         $query = $this->db->get();
-        
-        // Procesar resultados
+
         $result = [];
         if ($query->num_rows() > 0) {
             foreach ($query->result() as $row) {
@@ -89,24 +88,31 @@ class User_model extends CI_Model {
     /**
      * Get roles habilitados para un usuario
      * 
-     * Obtiene los roles asignados a un usuario específico desde la base de datos.
-     * Método pendiente de implementación según estructura de roles del sistema.
-     * 
-     * @param string $logon Logon del usuario
-     * @return array Array asociativo con rol_id y nombre_rol
-     * @todo Implementar consulta a tabla de roles cuando esté definida la estructura
+     * @return array|null Array asociativo con rol_id y nombre_rol. Vacío si no tiene rol.
      */
-    public function getUsuarioRoles($logon)
+    public function get_usuario_roles()
     {
-        // Validar parámetro de entrada
-        if (empty($logon)) {
-            return [];
+        $logon = current_user_logon();
+        $sector = current_user_sector_id();
+
+        $this->db->select('ur.rol_id, r.nombre, r.descripcion');
+        $this->db->from($this->usuario_roles_table . ' ur');
+        $this->db->join($this->roles_table . ' r', 'ur.rol_id = r.id', 'inner');
+        $this->db->where(array(
+            'ur.activo' => true,
+            'ur.usuario_id' => $logon,
+            'ur.sector_id' => $sector
+        ));
+        
+        $this->db->order_by('ur.rol_id', 'asc');
+
+        $query = $this->db->get();
+
+        if($query->num_rows() > 0) {
+            return $query->result();
         }
-        
-        // TODO: Implementar consulta a tabla de roles
-        // Esta funcionalidad requiere definir la estructura de roles en la base de datos
-        
-        return [];
+
+        return array();
     }
 
     /**
@@ -120,22 +126,18 @@ class User_model extends CI_Model {
      */
     public function updateLastLogin($logon)
     {
-        // Validar parámetro de entrada
         if (empty($logon)) {
             log_message('error', 'User_model::updateLastLogin() - Logon vacío proporcionado');
             return false;
         }
-        
-        // Preparar datos de actualización con timestamp actual
+
         $update_data = [
             'ultimo_ingreso' => date('Y-m-d H:i:s')
         ];
-        
-        // Actualizar el timestamp de último ingreso del usuario
+
         $this->db->where('logon', $logon);
         $this->db->update($this->table, $update_data);
-        
-        // Verificar si la actualización fue exitosa
+
         if ($this->db->affected_rows() > 0) {
             return true;
         } else {
