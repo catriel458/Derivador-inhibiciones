@@ -116,4 +116,21 @@ class Documento_model extends CI_Model {
         }
         return $docs;
     }
+
+    /** Default adabas
+     * 
+     * Prueba conexion en application/config/database.php
+     * @return object
+     * 
+     * @todo probar en Poseidon
+     */
+    public function basic_adabas()
+    {
+        $adabas = $this->load->database('adabas', TRUE);
+
+        // No tiene métodos de Query Builder, las consultas se hacen con query()
+        $query = $adabas->query('select * from base32.dbo.REGLIDI_TRAMITE');
+
+        return $query->result();
+    }
 }

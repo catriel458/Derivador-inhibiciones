@@ -59,7 +59,7 @@ class Tramite extends CI_Controller {
         $distribuidor = $this->rol_model->is_distribuidor($logon, $sector_id);
 
         $data = [
-            'title' => 'titleTramiteShow()',
+            'title' => 'Trabas',
             'current_page' => 'tramite',
             'current_tramite' => $tramite_id,
             'tramites' => $tramites,

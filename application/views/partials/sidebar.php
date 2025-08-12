@@ -23,13 +23,10 @@
             </li>
         <?php endif; ?>
         <br>
-        <?= print_r($logon . '  ' . $sector_id); ?>
-        <?= print_r($tramites); ?>
         <?php if (isset($tramites) && !empty($tramites)): ?>
             <?php foreach ($tramites as $tramite): ?>
                 <li class="nav-item">
                     <a href="<?= base_url('tramite/show/' . $tramite->id) ?>" class="nav-link <?= (isset($current_tramite) && $current_tramite == $tramite->id) ? 'active' : '' ?>">
-                        <i class="bi bi-<?= $icon ?>"></i>
                         <span><?= $tramite->nombre ?></span>
                     </a>
                 </li>

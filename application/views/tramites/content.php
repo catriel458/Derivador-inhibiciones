@@ -5,7 +5,7 @@
             <?php if (isset($tramite_info['icon'])): ?>
                 <i class="bi bi-<?= $tramite_info['icon'] ?>" style="color: var(--accent-color);"></i>
             <?php endif; ?>
-            <?= isset($tramite_info['title']) ? $tramite_info['title'] : $title ?>
+            <?= $title ?>
         </h2>
         <?php if (isset($tramite_info['description'])): ?>
             <p><?= $tramite_info['description'] ?></p>

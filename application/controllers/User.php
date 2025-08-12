@@ -6,9 +6,14 @@ class User extends CI_Controller {
 	public function __construct()
 	{
         parent::__construct();
-		$this->load->helper(['auth', 'url']); // Helper de autenticacion y/o sesión
-		$this->load->model(['user_model','documento_model', 'tramite_model','rol_model']); // Modelox usuario
-        // Session y db tienen autoload
+		$this->load->helper(['auth', 'url']); // Helper de autenticacion y url
+        $this->load->model(array(
+			'user_model' => 'usuarios',
+			'documento_model' => 'documentos', // Aliases
+			'tramite_model' => 'tramites',
+			'rol_model' => 'roles',
+		));
+		// Session y db tienen autoload
         require_login(); // Requiero login
     }
 
@@ -17,46 +22,16 @@ class User extends CI_Controller {
 	 */
 	public function index()
 	{
-		$logon = current_user_logon();
-		$sector_id = current_user_sector_id();
-		$distribuidor = $this->rol_model->is_distribuidor($logon, $sector_id);
-		$tramites = $this->tramite_model->get_tramites_usuario($logon, $sector_id);
-		$documentos = $this->documento_model->get_documentos_from_folder();
+		$layout_data = $this->_build_layout();
 
 		$data = [
 			'title' => 'Inicio',
 			'current_page' => 'dashboard',
 			'current_tramite' => null,
-			'distribuidor' => $distribuidor,
-			'tramites' => $tramites,
-			'documentos' => $documentos,
-			'logon' => $logon,
-			'sector_id' => $sector_id
-		];
-        
-        render_layout('dashboard/content', $data);
-	}
-
-	/**
-	 * Handle tramite pages
-	 * 
-	 * @param int|null $tramite_id Tramite ID
-	 */
-	public function tramites($tramite_id = null)
-	{
-		$logon = current_user_logon();
-		$sector_id = current_user_sector_id();
-		$tramites = $this->tramite_model->get_tramites_usuario($logon, $sector_id);
-
-		if (!$tramite_id || !array_key_exists($tramite_id, $tramites)) {
-			show_404();
-		}
-
-		$data = [
-			'title' => 'titleUser',
-			'current_page' => 'tramite',
-			'current_tramite' => $tramite_id,
-			'tramites' => $tramites,
+			'distribuidor' => $layout_data->distribuidor,
+			'tramites' => $layout_data->tramites,
+			'logon' => $layout_data->logon,
+			'sector_id' => $layout_data->sector_id
 		];
         
         render_layout('dashboard/content', $data);
@@ -70,9 +45,9 @@ class User extends CI_Controller {
 	{
 		$logon = current_user_logon();
 		$sector_id = current_user_sector_id();
-		$tramites = $this->tramite_model->get_tramites_usuario($logon, $sector_id);
-		$distribuidor = $this->rol_model->is_distribuidor($logon, $sector_id);
-		$documentos = $this->documento_model->get_documentos_from_folder();
+		$tramites = $this->tramites->get_tramites_usuario($logon, $sector_id);
+		$distribuidor = $this->roles->is_distribuidor($logon, $sector_id);
+		$documentos = $this->documentos->get_documentos_from_folder();
 
 		$data = [
 			'title' => 'Distribuir',
@@ -84,6 +59,28 @@ class User extends CI_Controller {
 		];
         
         render_layout('tramites/distribuidor_content', $data);
+	}
+
+	/**
+	 * Buildea datos comunes al layout de la aplicación
+	 * 
+	 * @return object Objeto con tramites, current_tramite, roles
+	 */
+	private function _build_layout()
+	{
+		$logon = current_user_logon();
+		$sector_id = current_user_sector_id();
+		$distribuidor = $this->roles->is_distribuidor($logon, $sector_id);
+		$tramites = $this->tramites->get_tramites_usuario($logon, $sector_id);
+		$roles = $this->roles->get_roles_usuario($logon, $sector_id);
+
+		return (object) array(
+			'logon' => $logon,
+			'sector_id' => $sector_id,
+			'distribuidor' => $distribuidor,
+			'tramites' => $tramites,
+			'roles' => $roles
+		);
 	}
 
 }

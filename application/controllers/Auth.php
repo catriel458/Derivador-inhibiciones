@@ -160,12 +160,12 @@ class Auth extends CI_Controller {
      * No LDAP
      * 
      * Salta login con contraseña y solo valida usuario en base.
-     * Desarrollo only!
+     * @todo Desarrollo only!
      */
     private function no_ldap($user,$pass)
     {
         $session_data = array(
-            'logon' => 'LP2076',
+            'logon' => 'lp2076',
             'nombre' => 'Bruno',
             'apellido' => 'Mariani',
             'sector_id' => 1,

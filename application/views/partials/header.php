@@ -3,7 +3,7 @@
     <button class="sidebar-toggle" id="sidebarToggle">
         <i class="bi bi-list"></i>
     </button>
-    <h1 class="header-title"><?= isset($title) ? $title : 'Dashboard' ?></h1>
+    <!-- <h1 class="header-title"><?= isset($title) ? $title : 'Dashboard' ?></h1> -->
     
     <div class="header-actions">
         <div class="dropdown">
@@ -13,7 +13,7 @@
                 </div>
                 <div>
                     <div style="font-size: 0.9rem; font-weight: 600;"><?= $nombre ?></div>
-                    <div style="font-size: 0.75rem; opacity: 0.8;"><?= isset($sector) ? $sector : 'N/A' ?></div>
+                    <div style="font-size: 0.75rem; opacity: 0.8;"><?= isset($sector) ? $sector : 'Medidas Cautelares' ?></div>
                 </div>
                 <i class="bi bi-chevron-down"></i>
             </a>

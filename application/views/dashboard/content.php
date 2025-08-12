@@ -1,18 +1,17 @@
-<!-- Dashboard Content -->
 <?php if (isset($tramites) && !empty($tramites)): ?>
 <div class="row mt-4">
     <div class="col-12">
         <div class="chart-card">
             <h5 class="mb-4">Accesos Rápidos</h5>
             <div class="row">
-                <?php foreach ($tramites as $tramite_id => $tramite_name): ?>
+                <?php foreach ($tramites as $tramite ): ?>
                     <div class="col-md-4 mb-3">
-                        <a href="<?= base_url('tramite/show/' . $tramite_id) ?>" class="text-decoration-none">
+                        <a href="<?= base_url('tramite/show/' . $tramite->id) ?>" class="text-decoration-none">
                             <div class="stat-card text-center">
                                 <div class="stat-icon mx-auto">
                                     <i class="bi bi-arrow-right"></i>
                                 </div>
-                                <h6 class="mb-0"><?= $tramite_name ?></h6>
+                                <h6 class="mb-0"><?= $tramite->nombre ?></h6>
                             </div>
                         </a>
                     </div>
@@ -23,7 +22,7 @@
 </div>
 <?php endif; ?>
 
-<div class="row">
+<!-- <div class="row">
     <div class="col-md-3 mb-4">
         <div class="stat-card">
             <div class="stat-icon">
@@ -31,12 +30,10 @@
             </div>
             <div class="stat-value">24</div>
             <div class="stat-label">
-                <?php foreach ($documentos as $doc): ?>
-                <p><?= $doc->name ?></p>
-                <?php endforeach; ?>
+                
             </div>
         </div>
-    </div>
+    </div> -->
 <!--   
     <div class="col-md-3 mb-4">
         <div class="stat-card">
