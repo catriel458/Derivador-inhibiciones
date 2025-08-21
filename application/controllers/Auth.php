@@ -6,7 +6,10 @@ class Auth extends CI_Controller {
     public function __construct()
     {
         parent::__construct();
-        $this->load->model(array('user_model','sector_model'));
+        $this->load->model(array(
+            'user_model' => 'user',
+            'sector_model' => 'sector'
+        ));
         $this->load->helper('url');
         $this->load->library('form_validation');
         // Session y db tienen autoload
@@ -19,10 +22,10 @@ class Auth extends CI_Controller {
     {
         // If already logged in, redirect to appropriate dashboard
         if ($this->session->userdata('logged_in')) {
-            redirect($this->_get_dashboard_url());
+            redirect('user');
         }
 
-        $data['sectores'] = $this->sector_model->getSectores();
+        $data['sectores'] = $this->sector->get_listado_sectores();
         
         $this->load->view('templates/header');
         $this->load->view('auth/login', $data);
@@ -34,7 +37,7 @@ class Auth extends CI_Controller {
      */
     public function login()
     {
-        $this->form_validation->set_rules('username', 'Username', 'required|trim');
+        $this->form_validation->set_rules('username', 'Username', 'required');
         $this->form_validation->set_rules('password', 'Password', 'required');
         $this->form_validation->set_rules('sector', 'Sector', 'required|numeric');
 
@@ -48,7 +51,7 @@ class Auth extends CI_Controller {
             $sector_id = $this->input->post('sector');
             
             try {
-                $user_data = $this->user_model->getUsuarioValido($logon);
+                $user_data = $this->user->get_usuario_valido($logon);
 
                 if (!$user_data) {
                     $this->session->set_flashdata('error', 'Usuario no encontrado en el sistema.');
@@ -56,7 +59,7 @@ class Auth extends CI_Controller {
                     return;
                 }
 
-                $valido_sector = $this->sector_model->has_sector($logon,$sector_id);
+                $valido_sector = $this->sector->has_sector($logon,$sector_id);
 
                 if (!$valido_sector) {
                     $this->session->set_flashdata('error', 'El usuario no tiene permisos para ingresar al sector seleccionado'.$valido_sector);
@@ -64,22 +67,20 @@ class Auth extends CI_Controller {
                     return;
                 }
 
-                if ($this->no_ldap($logon, $password)) { // Reemplazar por ldap_login()
+                if ($this->no_ldap($logon, $password)) { // TODO: Reemplazar por ldap_login()
 
                     $session_data = array(
                         'logon' => $user_data->logon,
                         'nombre' => $user_data->nombre,
                         'apellido' => $user_data->apellido,
-                        'sector_id' => $valido_sector[1]->sector_id,
+                        'sector_id' => $sector_id,
                         'logged_in' => TRUE
                     );
                     
                     $this->session->set_userdata($session_data);
-                    
-                    // Update last login timestamp
-                    $this->user_model->updateLastLogin($user_data->logon);
+                    $this->user->update_last_login($user_data->logon);
 
-                    redirect('dashboard'); // Adjust redirect URL as needed
+                    redirect('dashboard');
                     
                 } else {
                     $this->session->set_flashdata('error', 'Credenciales LDAP incorrectas.');
@@ -159,7 +160,7 @@ class Auth extends CI_Controller {
     /**
      * No LDAP
      * 
-     * Salta login con contraseña y solo valida usuario en base.
+     * Salta login
      * @todo Desarrollo only!
      */
     private function no_ldap($user,$pass)
@@ -173,22 +174,6 @@ class Auth extends CI_Controller {
         );
 
         return $session_data;
-    }
-
-    /**
-     * Obtiene URL del panel principal dependiendo de si sea admin o usuario
-     * 
-     * @return string Dashboard URL
-     */
-    private function _get_dashboard_url()
-    {
-        $role_id = $this->session->userdata('role_id');
-        
-        if ($role_id == 1) { // Admin
-            return 'admin';
-        } else { // User
-            return 'user';
-        }
     }
 
     /**

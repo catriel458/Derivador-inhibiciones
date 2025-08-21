@@ -32,15 +32,17 @@ class User_model extends CI_Model {
      * @param string $logon Nombre de usuario (logon)
      * @return object|false Objeto con datos del usuario o false si no existe
      */
-    public function getUsuarioValido($logon)
+    public function get_usuario_valido($logon)
     {
         // Validar parámetro de entrada
         if (empty($logon)) {
             return false;
         }
         
+        $this->db->select('logon, nombre, apellido');
+        $this->db->from($this->table);
         $this->db->where('logon', $logon);
-        $query = $this->db->get($this->table);
+        $query = $this->db->get();
         
         if ($query->num_rows() === 1) {
             return $query->row();
@@ -124,10 +126,10 @@ class User_model extends CI_Model {
      * @param string $logon Logon del usuario
      * @return bool true si se actualizó correctamente, false en caso contrario
      */
-    public function updateLastLogin($logon)
+    public function update_last_login($logon)
     {
         if (empty($logon)) {
-            log_message('error', 'User_model::updateLastLogin() - Logon vacío proporcionado');
+            log_message('error', 'User_model::update_last_login() - Empty logon!!');
             return false;
         }
 
@@ -141,7 +143,7 @@ class User_model extends CI_Model {
         if ($this->db->affected_rows() > 0) {
             return true;
         } else {
-            log_message('error', 'User_model::updateLastLogin() - Falló al actualizar último ingreso para usuario: ' . $logon);
+            log_message('error', 'User_model::update_last_login() - Falló al actualizar último ingreso para usuario: ' . $logon);
             return false;
         }
     }

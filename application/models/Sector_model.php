@@ -12,21 +12,11 @@ class Sector_model extends CI_Model {
     }
 
     /**
-     * Get all active sectors ordered by ID
-     * 
-     * Retrieves all records from the sectors table where 'activo' is true,
-     * returning only 'id' and 'nombre' fields ordered by 'id' ascending.
+     * Get listado de todos los sectores activos
      * 
      * @return array Array asociativo con claves 'id' y 'nombre'
-     * @throws Database_exception Cuando falla la conexion a la bd
-     * 
-     * @example
-     * $sectores = $this->Sector_model->getSectores();
-     * foreach ($sectores as $sector) {
-     *     echo $sector['id'] . ' - ' . $sector['nombre'];
-     * }
      */
-    public function getSectores()
+    public function get_listado_sectores()
     {
         $this->db->select('id, nombre');
         $this->db->from($this->table);
@@ -36,7 +26,7 @@ class Sector_model extends CI_Model {
         $query = $this->db->get();
         
         if ($query === FALSE) {
-            log_message('error', 'Database query failed in getSectores() method');
+            log_message('error', 'Error al obtener listado de sectores disponibles');
             return array();
         }
         
