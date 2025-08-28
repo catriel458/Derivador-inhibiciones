@@ -1,15 +1,6 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-/**
- * Modelo de Trámite
- * 
- * Maneja las operaciones relacionadas con trámites del sistema,
- * incluyendo consultas, asignaciones y gestión de estados.
- * 
- * @author Sistema de Derivador de Inhibiciones
- * @version 1.0
- */
 class Tramite_model extends CI_Model {
 
     private $table = 'tramites';
@@ -17,7 +8,8 @@ class Tramite_model extends CI_Model {
     
     public function __construct() 
     {
-        parent::__construct(); 
+        parent::__construct();
+        $this->load->database();
     }
 
     /**
@@ -26,20 +18,20 @@ class Tramite_model extends CI_Model {
      * Obtiene los trámites asignados a un usuario específico
      * dentro de un sector determinado.
      * 
-     * @param string $user_id ID del usuario
+     * @param string $logon ID del usuario
      * @param int $sector_id ID del sector
      * @return array Array de trámites asignados
      */
-    public function get_tramites_usuario($user_id, $sector_id)
+    public function get_tramites_usuario($logon, $sector_id)
     {
-        if (empty($user_id) || empty($sector_id)) {
+        if (empty($logon) || empty($sector_id)) {
             return [];
         }
 
-        $this->db->select('ut.*, t.nombre, t.descripcion');
+        $this->db->select('ut.tramite_id, t.nombre');
         $this->db->from($this->usuario_tramites_table . ' ut');
         $this->db->join($this->table . ' t', 'ut.tramite_id = t.id', 'inner');
-        $this->db->where('ut.usuario_id', $user_id);
+        $this->db->where('ut.usuario_id', $logon);
         $this->db->where('ut.sector_id', $sector_id);
         $this->db->order_by('ut.tramite_id', 'ASC');
         
@@ -57,7 +49,7 @@ class Tramite_model extends CI_Model {
      * 
      * Obtiene los datos completos de un trámite por su ID.
      * 
-     * @param string $tramite_id ID del trámite
+     * @param int $tramite_id ID del trámite
      * @return object|false Objeto con datos del trámite o false si no existe
      */
     public function get_tramite_by_id($tramite_id)
@@ -65,12 +57,21 @@ class Tramite_model extends CI_Model {
         if (empty($tramite_id)) {
             return false;
         }
+
+        $logon = $this->session->logon;
+        $sector_id = $this->session->sector_id;
         
-        $this->db->where('id', $tramite_id);
-        $query = $this->db->get($this->table);
+        $this->db->select('ut.tramite_id, ut.usuario_id, t.nombre, t.descripcion');
+        $this->db->from($this->usuario_tramites_table . ' ut');
+        $this->db->join($this->table . ' t', 'ut.tramite_id = t.id', 'inner');
+        $this->db->where('t.id', $tramite_id);
+        $this->db->where('ut.usuario_id', $logon);
+        $this->db->where('ut.sector_id', $sector_id);
+
+        $query = $this->db->get();
         
         if ($query->num_rows() === 1) {
-            return $query->row();
+            return $query->result();
         }
         
         return false;

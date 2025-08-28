@@ -8,7 +8,7 @@ class Sector_model extends CI_Model {
     
     public function __construct() {
         parent::__construct(); 
-        // Session y db tienen autoload
+        $this->load->database();
     }
 
     /**
