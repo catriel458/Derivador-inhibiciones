@@ -12,15 +12,13 @@ class Auth extends CI_Controller {
         ));
         $this->load->helper('url');
         $this->load->library('form_validation');
-        // Session y db tienen autoload
     }
 
     /**
-     * Default login page
+     * Pagina login, por defecto
      */
     public function index()
     {
-        // If already logged in, redirect to appropriate dashboard
         if ($this->session->userdata('logged_in')) {
             redirect('user');
         }
@@ -42,7 +40,7 @@ class Auth extends CI_Controller {
         $this->form_validation->set_rules('sector', 'Sector', 'required|numeric');
 
         if ($this->form_validation->run() == FALSE) {
-            $this->session->set_flashdata('error', 'No se pudo validar');
+            $this->session->set_flashdata('error', 'é');
             redirect('auth');
             return;
         } else {
@@ -76,14 +74,13 @@ class Auth extends CI_Controller {
                         'sector_id' => $sector_id,
                         'logged_in' => TRUE
                     );
-                    
+
                     $this->session->set_userdata($session_data);
                     $this->user->update_last_login($user_data->logon);
 
                     redirect('dashboard');
-                    
                 } else {
-                    $this->session->set_flashdata('error', 'Credenciales LDAP incorrectas.');
+                    $this->session->set_flashdata('error', 'Error en LDAP');
                     redirect('auth');
                 }
             } catch (Exception $err) {
@@ -95,7 +92,7 @@ class Auth extends CI_Controller {
     }
 
     /**
-     * Logout user
+     * Logout user, destruye session
      */
     public function logout()
     {
@@ -105,11 +102,14 @@ class Auth extends CI_Controller {
     }
 
     /**
-     * LDAP authentication method
+     * LDAP Auth
+     * 
+     * Valida credenciales en servidor LDAP.
+     * Heredado de validausuario.php (poseidon).
      * 
      * @param string $user Username
      * @param string $pass Password
-     * @return bool Authentication result
+     * @return bool TRUE si pasó, FALSE en cualquier otro caso
      */
     private function ldap_login($logon, $pass)
     {
@@ -177,7 +177,7 @@ class Auth extends CI_Controller {
     }
 
     /**
-     * Checkea que el usuario esté logueado
+     * @deprecated Checkea que el usuario esté logueado
      * 
      * @return bool TRUE si lo está, FALSE en cualquier otro caso
      */

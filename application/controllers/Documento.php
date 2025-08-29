@@ -8,7 +8,6 @@ class Documento extends CI_Controller {
         parent::__construct();
         $this->load->model('documento_model');
         $this->load->helper('url');
-        // Session y db tienen autoload
     }
 
 
