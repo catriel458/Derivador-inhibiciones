@@ -28,7 +28,7 @@ class Tramite_model extends CI_Model {
             return [];
         }
 
-        $this->db->select('ut.tramite_id, t.nombre');
+        $this->db->select('t.id, t.nombre');
         $this->db->from($this->usuario_tramites_table . ' ut');
         $this->db->join($this->table . ' t', 'ut.tramite_id = t.id', 'inner');
         $this->db->where('ut.usuario_id', $logon);

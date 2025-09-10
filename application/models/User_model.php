@@ -106,7 +106,7 @@ class User_model extends CI_Model {
             'ur.usuario_id' => $logon,
             'ur.sector_id' => $sector
         ));
-        
+
         $this->db->order_by('ur.rol_id', 'asc');
 
         $query = $this->db->get();

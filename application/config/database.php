@@ -70,14 +70,14 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | The $query_builder variables lets you determine whether or not to load
 | the query builder class.
 */
-$active_group = 'local';
+$active_group = 'desa';
 $query_builder = TRUE;
 
 $db['local'] = array(
 	'dsn'	=> '',
 	'hostname' => 'localhost',
 	'username' => 'postgres',
-	'password' => 'jazzbass',
+	'password' => '',
 	'database' => 'derivador-inhibiciones',
 	'dbdriver' => 'postgre',
 	'dbprefix' => '',
@@ -93,7 +93,7 @@ $db['local'] = array(
 	'stricton' => FALSE,
 	'failover' => array(),
 	'save_queries' => TRUE,
-	'port' => 5432
+	'port' => 5433
 );
 
 $db['default'] = array(
@@ -118,12 +118,13 @@ $db['default'] = array(
 	'save_queries' => TRUE
 );
 
-$db['dev'] = array(
+$db['desa'] = array(
 	'dsn'	=> '',
 	'hostname' => '172.17.1.49',
-	'username' => 'cunsulta',
-	'password' => 'consulta',
+	'username' => 'pgweb',
+	'password' => 'pgweb01',
 	'database' => 'desa72',
+	'schema' => 'derivador',
 	'dbdriver' => 'postgre',
 	'dbprefix' => '',
 	'pconnect' => FALSE,

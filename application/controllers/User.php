@@ -13,7 +13,7 @@ class User extends CI_Controller {
 			'tramite_model' => 'tramites',
 			'rol_model' => 'roles',
 		));
-		// Session y db tienen autoload
+		// Session tiene autoload
         require_login(); // Requiero login
     }
 
@@ -64,7 +64,7 @@ class User extends CI_Controller {
 	/**
 	 * Buildea datos comunes al layout de la aplicación
 	 * 
-	 * @return object Objeto con tramites, current_tramite, roles
+	 * @return
 	 */
 	private function _build_layout()
 	{

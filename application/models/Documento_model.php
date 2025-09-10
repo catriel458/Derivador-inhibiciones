@@ -1,14 +1,6 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-/**
- * Modelo de Documentos
- * 
- * Maneja las operaciones relacionadas con documentos
- * 
- * @author lp2076
- * @version 1.0
- */
 class Documento_model extends CI_Model {
 
     private $tabla = 'documentos';
