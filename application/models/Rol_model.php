@@ -25,12 +25,27 @@ class Rol_model extends CI_Model {
      * Get roles habilitados para un usuario
      * 
      * @param string $logon User ID
-     * @param int|null $sector_id ID de sector. NULL es solo para distribuidores
+     * @param int $sector_id ID de sector.
      * @return object Array de objetos con ID y nombre de cada rol
      */
-    public function get_roles_usuario($logon, $sector_id = null)
+    public function get_roles_usuario($logon, $sector_id)
     {
-        
+        $this->db->select('r.id, r.nombre, r.descripcion');
+        $this->db->from($this->table . ' r');
+        $this->db->join($this->usuario_roles_table . ' ur', 'r.id = ur.rol_id', 'inner');
+        $this->db->where(array(
+            'ur.usuario_id' => $logon,
+            'ur.sector_id' => $sector_id
+        ));
+        $this->db->order_by('r.id', 'asc');
+
+        $query = $this->db->get();
+
+        if($query->num_rows() > 0) {
+            return $query->result();
+        }
+
+        return false;
     }
 
     /**

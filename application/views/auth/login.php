@@ -52,20 +52,11 @@
             <p class="text-muted mb-0">Ingreso del Personal</p>
         </div>
         <div class="card-body">
-            <?php if ($this->session->flashdata('success')): ?>
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <?= $this->session->flashdata('success') ?>
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            <?php endif; ?>
-            
             <?php if ($this->session->flashdata('error')): ?>
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <div class="alert alert-danger alert-dismissible fade show position-relative" role="alert">
                     <?= $this->session->flashdata('error') ?>
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
+                    <button type="button" class="btn-close position-absolute top-0 end-0 p-2" data-bs-dismiss="alert" aria-label="Close" style="background: none; border: none;">
+                        &times;
                     </button>
                 </div>
             <?php endif; ?>

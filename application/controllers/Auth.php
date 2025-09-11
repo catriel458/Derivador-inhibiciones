@@ -40,7 +40,7 @@ class Auth extends CI_Controller {
         $this->form_validation->set_rules('sector', 'Sector', 'required|numeric');
 
         if ($this->form_validation->run() == FALSE) {
-            $this->session->set_flashdata('error', 'é');
+            $this->session->set_flashdata('error', 'Error de formato en los datos ingresados. Reintente');
             redirect('auth');
             return;
         } else {
@@ -52,7 +52,7 @@ class Auth extends CI_Controller {
                 $user_data = $this->user->get_usuario_valido($logon);
 
                 if (!$user_data) {
-                    $this->session->set_flashdata('error', 'Usuario no encontrado en el sistema.');
+                    $this->session->set_flashdata('error', 'El usuario imgresado no se encuentra registrado en el sistema.');
                     redirect('auth');
                     return;
                 }
@@ -60,7 +60,7 @@ class Auth extends CI_Controller {
                 $valido_sector = $this->sector->has_sector($logon,$sector_id);
 
                 if (!$valido_sector) {
-                    $this->session->set_flashdata('error', 'El usuario no tiene permisos para ingresar al sector seleccionado'.$valido_sector);
+                    $this->session->set_flashdata('error', 'El usuario ingresado no posee permisos para el sector seleccionado');
                     redirect('auth');
                     return;
                 }

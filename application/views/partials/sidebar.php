@@ -14,7 +14,7 @@
                 <span>Inicio</span>
             </a>
         </li>
-        <?php if (isset($distribuidor) && !empty($distribuidor)): ?>
+        <?php if ($is_distribuidor): ?>
             <li class="nav-item">
                 <a href="<?= base_url('distribuidores') ?>" class="nav-link <?= (isset($current_page) && $current_page === 'distribuidores') ? 'active' : '' ?>">
                     <i class="bi bi-share"></i>
@@ -22,8 +22,11 @@
                 </a>
             </li>
         <?php endif; ?>
-        <br>
-        <?php if (isset($tramites) && !empty($tramites)): ?>
+    </ul>
+    <?php if (isset($tramites) && !empty($tramites)): ?>
+        <div style="width: 75%; border-top: 2px solid rgba(255, 255, 255, 0.3); margin: 0 auto; border-radius: 1rem;"></div>
+        <h4 style="color: rgba(255, 255, 255, 0.4); text-align: center; margin-top: 1rem; margin-bottom:0;">Tramites</h4>
+        <ul class="sidebar-nav list-unstyled">
             <?php foreach ($tramites as $tramite): ?>
                 <li class="nav-item">
                     <a href="<?= base_url('tramite/show/' . $tramite->id) ?>" class="nav-link <?= (isset($current_tramite) && $current_tramite == $tramite->id) ? 'active' : '' ?>">
@@ -31,13 +34,26 @@
                     </a>
                 </li>
             <?php endforeach; ?>
-        <?php else: ?>
+    <?php else: ?>
             <li class="nav-item">
                 <div class="nav-link" style="color: rgba(255, 255, 255, 0.6);">
                     <i class="bi bi-info-circle"></i>
-                    <span>Sin trámites disponibles</span>
+                    <span>No tenés trámites habilitados para este sector</span>
                 </div>
             </li>
-        <?php endif; ?>
+        </ul>
+    <?php endif; ?>
+    
+    <?php if ($is_admin): ?>
+    <div style="width: 75%; border-top: 2px solid rgba(255, 255, 255, 0.3); margin: 1rem auto 0; border-radius: 1rem;"></div>
+    <h4 style="color: rgba(255, 255, 255, 0.4); text-align: center; margin-top: 1rem; margin-bottom:0;">Administradores</h4>
+    <ul class="sidebar-nav list-unstyled">
+        <li class="nav-item">
+            <a href="<?= base_url('admin') ?>" class="nav-link <?= (isset($current_page) && $current_page == 'admin') ? 'active' : '' ?>">
+                <i class="bi bi-gear"></i>
+                <span>Admin</span>
+            </a>
+        </li>
     </ul>
+    <?php endif; ?>
 </nav>

@@ -1,20 +1,13 @@
 <!-- Tramite Content -->
 <div class="tramite-container">
     <div class="tramite-header">
-        <h2>
-            <?php if (isset($tramite_info['icon'])): ?>
-                <i class="bi bi-<?= $tramite_info['icon'] ?>" style="color: var(--accent-color);"></i>
-            <?php endif; ?>
-            <?= $title ?>
-        </h2>
+        <h2> <?= $title; ?> </h2>
         <?php if (isset($tramite_info['description'])): ?>
             <p><?= $tramite_info['description'] ?></p>
         <?php endif; ?>
     </div>
 
-    <!-- Contenedor de la tabla con scroll interno -->
     <div class="documentos-table-container">
-        <!-- Filtros predeterminados y botón de acción -->
         <div class="table-header">
             <div class="filtros-container">
                 <div class="filtros-buttons">

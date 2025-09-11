@@ -9,8 +9,8 @@ class Tramite extends CI_Controller {
         $this->load->helper(['auth', 'url', 'layout']);
         $this->load->model(array(
             'user_model' => 'user',
-            'tramite_model' => 'tramite',
-            'rol_model' => 'rol',
+            'tramite_model' => 'tramites',
+            'rol_model' => 'roles',
             'documento_model' => 'documento'
         ));
         require_login();
@@ -32,34 +32,58 @@ class Tramite extends CI_Controller {
             return;
         }
 
-        $logon = $this->session->logon;
-        $sector_id = $this->session->sector_id;
-
-        if (empty($sector_id)) {
-            log_message('error', 'Tramite::show()->sector');
-            show_error('Error al obtener información del usuario', 500);
-            return;
-        }
-
-        $tramite = $this->tramite->get_tramite_by_id($tramite_id);
-
-        $roles = $this->user->get_usuario_roles();
-        $distribuidor = $this->rol->is_distribuidor($logon, $sector_id);
+        $layout_data = $this->_build_distribuidor_layout();
+        $tramite_data = $this->tramites->get_tramite_by_id($tramite_id);
         $documentos = $this->documento->get_documentos_from_folder(); // TODO:
 
-        $sidebar = $this->tramite->get_tramites_usuario($logon, $sector_id);
-
         $data = [
-            'title' => $tramite->nombre,
-            'descripcion' => $tramite->descripcion,
-            'current_page' => 'tramite',
-            'current_tramite' => $tramite_id, // Resalta seleccionado en la sidebar
-            'sidebar' => $sidebar, // Sidebar
-            'distribuidor' => $distribuidor,
-            'roles' => $roles,
+			'title' => $tramite_data->nombre,
+            'descripcion' => $tramite_data->descripcion,
+			'current_tramite' => $tramite_id,
+			'is_distribuidor' => $layout_data->distribuidor,
+			'is_admin' => $layout_data->admin,
+			'tramites' => $layout_data->tramites,
+			'roles' => $layout_data->roles,
             'documentos' => $documentos
-        ];
+		];
 
         render_layout('tramites/content', $data);
     }
+
+    /**
+	 * Buildea datos comunes al layout de la aplicación
+	 * 
+	 * @return object Array de objetos
+	 */
+	private function _build_distribuidor_layout()
+	{
+		$logon = $this->session->logon;
+		$sector_id = $this->session->sector_id;
+		$tramites = $this->tramites->get_tramites_usuario($logon, $sector_id);
+		$roles = $this->roles->get_roles_usuario($logon, $sector_id);
+
+		// Roles especiales
+		foreach($roles as $key => $rol) {
+			if ($rol->nombre == 'admin') {
+				$admin = $rol;
+				unset($roles[$key]);
+				continue;
+			}
+
+			if ($rol->nombre == 'Distribuidor') {
+				$distribuidor = $rol;
+				unset($roles[$key]);
+				continue;
+			}
+		}
+
+		return (object) array(
+			'logon' => $logon,
+			'sector_id' => $sector_id,
+			'roles' => $roles,
+			'distribuidor' => $distribuidor ?? null,
+			'admin' => $admin ?? null,
+			'tramites' => $tramites
+		);
+	}
 }

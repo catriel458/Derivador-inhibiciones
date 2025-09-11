@@ -18,7 +18,9 @@ class User extends CI_Controller {
     }
 
 	/**
-	 * Dashboard home page
+	 * Dashboard homepage
+	 * 
+	 * 'current_page' matchea el titulo de la pestaña y la marca como seleccionada
 	 */
 	public function index()
 	{
@@ -28,10 +30,10 @@ class User extends CI_Controller {
 			'title' => 'Inicio',
 			'current_page' => 'dashboard',
 			'current_tramite' => null,
-			'distribuidor' => $layout_data->distribuidor,
+			'is_distribuidor' => $layout_data->distribuidor,
+			'is_admin' => $layout_data->admin,
 			'tramites' => $layout_data->tramites,
-			'logon' => $layout_data->logon,
-			'sector_id' => $layout_data->sector_id
+			'roles' => $layout_data->roles
 		];
         
         render_layout('dashboard/content', $data);
@@ -43,43 +45,58 @@ class User extends CI_Controller {
 	 */
 	public function distribuidor()
 	{
-		$logon = current_user_logon();
-		$sector_id = current_user_sector_id();
-		$tramites = $this->tramites->get_tramites_usuario($logon, $sector_id);
-		$distribuidor = $this->roles->is_distribuidor($logon, $sector_id);
 		$documentos = $this->documentos->get_documentos_from_folder();
 
+		$layout_data = $this->_build_layout();
+
 		$data = [
-			'title' => 'Distribuir',
+			'title' => 'Inicio',
 			'current_page' => 'distribuidores',
-			'current_tramite' => 'id de tramite',
-			'distribuidor' => $distribuidor,
-			'tramites' => $tramites,
+			'current_tramite' => null,
+			'is_distribuidor' => $layout_data->distribuidor,
+			'is_admin' => $layout_data->admin,
+			'tramites' => $layout_data->tramites,
+			'roles' => $layout_data->roles,
 			'documentos' => $documentos
 		];
         
-        render_layout('tramites/distribuidor_content', $data);
+        render_layout('dashboard/distribuidores', $data);
 	}
 
 	/**
 	 * Buildea datos comunes al layout de la aplicación
 	 * 
-	 * @return
+	 * @return object Array de objetos
 	 */
 	private function _build_layout()
 	{
-		$logon = current_user_logon();
-		$sector_id = current_user_sector_id();
-		$distribuidor = $this->roles->is_distribuidor($logon, $sector_id);
+		$logon = $this->session->logon;
+		$sector_id = $this->session->sector_id;
 		$tramites = $this->tramites->get_tramites_usuario($logon, $sector_id);
 		$roles = $this->roles->get_roles_usuario($logon, $sector_id);
+
+		// Roles especiales
+		foreach($roles as $key => $rol) {
+			if ($rol->nombre == 'admin') {
+				$admin = $rol;
+				unset($roles[$key]);
+				continue;
+			}
+
+			if ($rol->nombre == 'Distribuidor') {
+				$distribuidor = $rol;
+				unset($roles[$key]);
+				continue;
+			}
+		}
 
 		return (object) array(
 			'logon' => $logon,
 			'sector_id' => $sector_id,
-			'distribuidor' => $distribuidor,
-			'tramites' => $tramites,
-			'roles' => $roles
+			'roles' => $roles,
+			'distribuidor' => $distribuidor ?? null,
+			'admin' => $admin ?? null,
+			'tramites' => $tramites
 		);
 	}
 

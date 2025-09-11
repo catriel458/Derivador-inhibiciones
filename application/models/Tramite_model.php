@@ -61,12 +61,15 @@ class Tramite_model extends CI_Model {
         $logon = $this->session->logon;
         $sector_id = $this->session->sector_id;
         
-        $this->db->select('ut.tramite_id, ut.usuario_id, t.nombre, t.descripcion');
-        $this->db->from($this->usuario_tramites_table . ' ut');
-        $this->db->join($this->table . ' t', 'ut.tramite_id = t.id', 'inner');
-        $this->db->where('t.id', $tramite_id);
-        $this->db->where('ut.usuario_id', $logon);
-        $this->db->where('ut.sector_id', $sector_id);
+        $this->db->select('t.nombre, t.descripcion');
+        $this->db->from($this->table . ' t');
+        $this->db->join($this->usuario_tramites_table . ' ut', 't.id = ut.tramite_id', 'inner');
+        $this->db->where(array(
+            't.id' => $tramite_id,
+            'ut.usuario_id' => $logon,
+            'ut.sector_id' => $sector_id,
+            't.activo' => TRUE
+        ));
 
         $query = $this->db->get();
         
