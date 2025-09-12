@@ -1,9 +1,9 @@
 <!-- Tramite Content -->
 <div class="tramite-container">
     <div class="tramite-header">
-        <h2> <?= $title; ?> </h2>
-        <?php if (isset($tramite_info['description'])): ?>
-            <p><?= $tramite_info['description'] ?></p>
+        <?php if (isset($title) && isset($descripcion)): ?>
+            <h2> <?= $title ?> </h2>
+            <p><?= $descripcion ?></p>
         <?php endif; ?>
     </div>
 
