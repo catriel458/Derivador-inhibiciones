@@ -31,35 +31,26 @@
                             <input type="checkbox" id="selectAll" class="form-check-input">
                         </th>
                         <th class="col-archivo">Nombre Archivo</th>
-                        <th class="col-acto">Acto</th>
                         <th class="col-estado">Estado</th>
-                        <th class="col-trabajado">Trabajado por</th>
-                        <th class="col-asignado">Asignado por</th>
+                        <th class="col-acto">Accion Pendiente</th>
+                        <th class="col-trabajado">Viene desde</th>
+                        <th class="col-asignado">id?</th>
                     </tr>
                 </thead>
                 <tbody>
                     <!-- Registro template -->
+                    <?php foreach ($documentos as $doc): ?>
                     <tr class="documento-row" data-estado="calificar">
                         <td class="col-select">
-                            <input type="checkbox" class="form-check-input documento-checkbox" data-id="1">
+                            <input type="checkbox" class="form-check-input documento-checkbox" data-id="<?= $doc->id; ?>">
                         </td>
-                        <td class="col-archivo">9842701012025</td>
-                        <td class="col-acto">20</td>
-                        <td class="col-estado">Calificado</td>
-                        <td class="col-trabajado">LP2076</td>
-                        <td class="col-asignado">admin</td>
+                        <td class="col-archivo"><?= $doc->name; ?></td>
+                        <td class="col-estado"><?= $doc->estado; ?></td>
+                        <td class="col-acto"><button class="btn btn-primary">Accion</button></td>
+                        <td class="col-origen"><?= $doc->origen; ?></td>
+                        <td class="col-id"><?= $doc->id; ?></td>
                     </tr>
-                    
-                    <tr class="documento-row" data-estado="volcar">
-                        <td class="col-select">
-                            <input type="checkbox" class="form-check-input documento-checkbox" data-id="2">
-                        </td>
-                        <td class="col-archivo">9842701012025</td>
-                        <td class="col-acto">57</td>
-                        <td class="col-estado">Volcado</td>
-                        <td class="col-trabajado">LP1859</td>
-                        <td class="col-asignado">admin</td>
-                    </tr>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
@@ -368,7 +359,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const checkedBoxes = document.querySelectorAll('.documento-checkbox:checked');
         if (checkedBoxes.length > 0) {
             btnContinuar.style.display = 'flex';
-            btnContinuar.style.animation = 'fadeInUp 0.3s ease-out';
+            btnContinuar.style.animation = 'fadeInUp 0.2s ease-out';
         } else {
             btnContinuar.style.display = 'none';
         }

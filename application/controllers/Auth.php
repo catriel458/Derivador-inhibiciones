@@ -102,6 +102,14 @@ class Auth extends CI_Controller {
     }
 
     /**
+     * Cambia entorno con sesión iniciada
+     */
+    public function cambiar_entorno()
+    {
+        print_r('F');
+    }
+
+    /**
      * LDAP Auth
      * 
      * Valida credenciales en servidor LDAP.

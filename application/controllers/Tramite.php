@@ -11,7 +11,7 @@ class Tramite extends CI_Controller {
             'user_model' => 'user',
             'tramite_model' => 'tramites',
             'rol_model' => 'roles',
-            'documento_model' => 'documento'
+            'documento_model' => 'documentos'
         ));
         require_login();
     }
@@ -34,7 +34,7 @@ class Tramite extends CI_Controller {
 
         $layout_data = $this->_build_distribuidor_layout();
         $tramite_data = $this->tramites->get_tramite_by_id($tramite_id);
-        $documentos = $this->documento->get_documentos_from_folder(); // TODO:
+        $documentos = $this->documentos->get_documentos_from_folder(); // TODO:
 
         $data = [
 			'title' => $tramite_data->nombre,
