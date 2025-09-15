@@ -62,3 +62,9 @@ $route['tramites/show/(:any)'] = 'tramite/show/$1';
 $route['user'] = 'user/index';
 $route['dashboard'] = 'user/index';
 $route['distribuidores'] = 'user/distribuidor';
+
+// Rutas para administración de usuarios (solo para Distribuidores)
+$route['usuario_admin'] = 'usuario_admin/index';
+$route['usuario_admin/cambiar_estado/(:any)'] = 'usuario_admin/cambiar_estado/$1';
+$route['usuario_admin/configurar_perfil/(:any)'] = 'usuario_admin/configurar_perfil/$1';
+$route['admin/usuarios'] = 'usuario_admin/index'; // Alias alternativo
